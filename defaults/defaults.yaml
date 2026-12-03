@@ -123,6 +123,27 @@ defaults:
             hours: 0
             minutes: 30
     device_management:
+      configuration:
+        preferences:
+          alarm_threshold: 5
+          backup_on_config_change: false
+          backup_on_device_add: true
+          copy_using_ems: true
+          hold_off_timer: 60
+          job_retention_days: 7
+          max_backup_retention_days: 7
+          max_backup_versions: 10
+          synchronize_with_nso: true
+          syslog_and_traps: true
+          timeout: 60
+        templates:
+          backup_before_deploy: false
+          category: DEVICE
+          deployment_timeout: 900
+          order: 0
+          read_template: false
+          rollback_on_failure: false
+          version: 1
       performance_policies:
         active: true
         metrics:

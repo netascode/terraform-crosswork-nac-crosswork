@@ -13,7 +13,7 @@ resource "crosswork_demand_matrix_global_configuration" "global_configuration" {
   debug_max_plan_files   = try(local.crosswork.services.demand_matrix.global.debug_max_plan_files, local.defaults.crosswork.services.demand_matrix.global.debug_max_plan_files, null)
 }
 
-resource "crosswork_demand_matrix_domain" "domain" {
+resource "crosswork_demand_matrix_domains" "domain" {
   for_each  = local.demand_matrix_domains
   instance  = var.instance
   domain_id = each.key

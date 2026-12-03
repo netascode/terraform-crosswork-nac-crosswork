@@ -192,6 +192,8 @@ terraform plan
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_config_template_directories"></a> [config\_template\_directories](#input\_config\_template\_directories) | List of paths to directories with the Config Templates script files (`.vm`); the files in the directory and in its subfolders can be used by a template. | `list(string)` | `[]` | no |
+| <a name="input_config_template_files"></a> [config\_template\_files](#input\_config\_template\_files) | List of paths to Config Templates script files (`.vm`) that a template can use. | `list(string)` | `[]` | no |
 | <a name="input_golden_configuration_directories"></a> [golden\_configuration\_directories](#input\_golden\_configuration\_directories) | List of paths to directories with the Golden Configuration template files (`.j2`); the files in the directory and in its subfolders can be used by a template. | `list(string)` | `[]` | no |
 | <a name="input_golden_configuration_files"></a> [golden\_configuration\_files](#input\_golden\_configuration\_files) | List of paths to Golden Configuration template files (`.j2`) that a template can use. | `list(string)` | `[]` | no |
 | <a name="input_instance"></a> [instance](#input\_instance) | Name of the provider instance (controller) the resources are created on. Leave it unset to use the default instance. | `string` | `null` | no |
@@ -225,6 +227,19 @@ terraform plan
 | [crosswork_bandwidth_on_demand.bandwidth_on_demand](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/bandwidth_on_demand) | resource |
 | [crosswork_collection_jobs.collection_job](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/collection_jobs) | resource |
 | [crosswork_collection_jobs_cadence.cadence](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/collection_jobs_cadence) | resource |
+| [crosswork_config_backup_jobs.backup_job](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_backup_jobs) | resource |
+| [crosswork_config_preferences.config_preferences](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_preferences) | resource |
+| [crosswork_config_template_jobs.job_0](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_1](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_2](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_3](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_4](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_5](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_6](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_7](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_8](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_template_jobs.job_9](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_template_jobs) | resource |
+| [crosswork_config_templates.template](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/config_templates) | resource |
 | [crosswork_credential_profiles.credential_profile](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/credential_profiles) | resource |
 | [crosswork_data_gateway_destinations.destination](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/data_gateway_destinations) | resource |
 | [crosswork_data_gateway_global_parameters.global_parameters](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/data_gateway_global_parameters) | resource |
@@ -232,7 +247,7 @@ terraform plan
 | [crosswork_data_gateway_resource_configuration.resource_configurations](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/data_gateway_resource_configuration) | resource |
 | [crosswork_data_retention_device_performance.device_performance](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/data_retention_device_performance) | resource |
 | [crosswork_data_retention_network_performance.network_performance](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/data_retention_network_performance) | resource |
-| [crosswork_demand_matrix_domain.domain](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/demand_matrix_domain) | resource |
+| [crosswork_demand_matrix_domains.domain](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/demand_matrix_domains) | resource |
 | [crosswork_demand_matrix_global_configuration.global_configuration](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/demand_matrix_global_configuration) | resource |
 | [crosswork_device_access_groups.level_1](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/device_access_groups) | resource |
 | [crosswork_device_access_groups.level_10](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/device_access_groups) | resource |
@@ -318,6 +333,7 @@ terraform plan
 | [local_sensitive_file.defaults](https://registry.terraform.io/providers/hashicorp/local/latest/docs/resources/sensitive_file) | resource |
 | [terraform_data.aaa_changes](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.aaa_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
+| [terraform_data.config_templates_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.golden_configuration_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [crosswork_data_gateway_instances.instance](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/data-sources/data_gateway_instances) | data source |

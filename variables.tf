@@ -44,3 +44,20 @@ variable "golden_configuration_files" {
     error_message = "Every entry of `golden_configuration_files` must be the path of a file ending in .j2."
   }
 }
+
+variable "config_template_directories" {
+  description = "List of paths to directories with the Config Templates script files (`.vm`); the files in the directory and in its subfolders can be used by a template."
+  type        = list(string)
+  default     = []
+}
+
+variable "config_template_files" {
+  description = "List of paths to Config Templates script files (`.vm`) that a template can use."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for path in var.config_template_files : endswith(path, ".vm")])
+    error_message = "Every entry of `config_template_files` must be the path of a file ending in .vm."
+  }
+}
