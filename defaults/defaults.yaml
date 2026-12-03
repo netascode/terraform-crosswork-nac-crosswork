@@ -3,125 +3,63 @@ defaults:
   crosswork:
     administration:
       aaa:
-        tacacs_servers:
-          port: 49
-          secret_format: ascii
-          retries: 0
-          auth_type: pap
-          device_access_group_attribute: deviceAccessGroups
-        radius_servers:
-          port: 1645
-          secret_format: ascii
-          retries: 0
-          auth_type: pap
-          device_access_group_attribute: deviceAccessGroups
-        ldap_servers:
-          user_filter: uid={user}
-          connect_timeout: 5
-          device_access_group_attribute: deviceAccessGroups
+        password_policies:
+          change_on_first_login: true
+          expiry_days: 60
+          expiry_warning_days: 15
+          lockout_attempts: 5
+          lockout_minutes: 6
+          min_changed_characters: 1
+          min_length: 8
+          no_char_repetition: true
+          no_cisco_variant: true
+          no_username: true
+          password_reuse_days: 15
+          password_reuse_limit: 5
         session_settings:
           fallback: no-response-or-authentication-failure
           idle_timeout: 30m
           parallel_sessions: 100
           parallel_sessions_per_user: 100
           source_ip_auditing: false
-        password_policies:
-          min_length: 8
-          no_username: true
-          no_cisco_variant: true
-          no_char_repetition: true
-          change_on_first_login: true
-          min_changed_characters: 1
-          password_reuse_limit: 5
-          password_reuse_days: 15
-          lockout_attempts: 5
-          lockout_minutes: 6
-          expiry_days: 60
-          expiry_warning_days: 15
+        radius_servers:
+          auth_type: pap
+          device_access_group_attribute: deviceAccessGroups
+          port: 1645
+          retries: 0
+          secret_format: ascii
+        ldap_servers:
+          connect_timeout: 5
+          device_access_group_attribute: deviceAccessGroups
+          user_filter: uid={user}
+        tacacs_servers:
+          auth_type: pap
+          device_access_group_attribute: deviceAccessGroups
+          port: 49
+          retries: 0
+          secret_format: ascii
       users:
         locked: false
-    services:
-      l2vpn:
-        vpn_services:
-          service_assurance:
-            profile_type: system
-            rule_type: system
-      l3vpn:
-        vpn_services:
-          service_assurance:
-            profile_type: system
-            rule_type: system
-      bandwidth_on_demand:
-        basic:
-          enable: false
-          primary_objective: max-available-bandwidth
-          link_utilization_threshold_percent: 80
-          reoptimization_interval_seconds: 60
-          metric_reoptimization_time: "01:30"
-        advanced:
-          sr_policy_traffic: max-measured-requested
-          update_throttle_seconds: 0
-          optimizer_event_threshold_seconds: 45
-          optimizer_run_time_limit_seconds: 60
-          policy_violations: loose
-          prefer_strict_sids: false
-          debug_optimizer: false
-          debug_optimizer_max_files: 30
-      local_congestion_mitigation:
-        domains:
-          basic:
-            enable: false
-            color: 2000
-            utilization_threshold_percent: 100
-            utilization_hold_margin_percent: 5
-            delete_tactical_sr_policies_when_disabled: false
-            profile_id: 0
-            congestion_check_interval_seconds: 900
-            max_lcm_policies_per_set: 8
-            monitored_interfaces: selected
-            description: LCM startup config
-          advanced:
-            auto_repair_solution: false
-            stay_in_area: false
-            adjacency_hop_type: unprotected
-            operation_mode: manual
-            optimization_objective: min-igp-metric
-            deployment_timeout_seconds: 180
-            congestion_check_suspension_interval_seconds: 600
-            over_provisioning_factor_percent: 0
-            uneven_ecmp_traffic_threshold_percent: 0
-            throttle_mode_threshold: 5
-            history_retention_days: 30
-            debug_optimizer: false
-            debug_optimizer_max_files: 40
-      demand_matrix:
-        global:
-          computation_cadence_minutes: 15
-          minimum_demand_traffic_kbps: 0
-          debug_mode: false
-          debug_max_plan_files: 1
-        domains:
-          enable: false
     data_gateways:
-      pools:
-        spares: 0
-        cdg_readiness_timeout: 60
-      resource_configurations:
-        update_timeout: 120
       collection_jobs:
         cadence:
           reachability_check:
             hours: 0
             minutes: 10
+          show_clock:
+            hours: 0
+            minutes: 30
           snmp_check:
             hours: 0
             minutes: 20
           te_tunnel_id:
             hours: 0
             minutes: 20
-          show_clock:
-            hours: 0
-            minutes: 30
+      pools:
+        cdg_readiness_timeout: 60
+        spares: 0
+      resource_configurations:
+        update_timeout: 120
     device_management:
       configuration:
         preferences:
@@ -152,93 +90,155 @@ defaults:
               type: alarm
     golden_configuration:
       templates:
-        mode: merge
         config_type: native
-        vendor: Cisco Systems
-        software_type: IOS XR
-        global_schedule_audit: true
-        order: 0
-        mop: Default Golden Config - Cisco
-        parallel_execution: 1
         deployment_timeout: 900
         force_delete: false
+        global_schedule_audit: true
+        mode: merge
+        mop: Default Golden Config - Cisco
+        order: 0
+        parallel_execution: 1
+        software_type: IOS XR
+        vendor: Cisco Systems
+    providers:
+      nso_policies:
+        check_sync: true
+        check_sync_rule: "*"
+        match: true
+        match_rule: "*"
+        onboard_from_nso: false
+        onboard_from_nso_rule: "*"
+        onboard_to_nso: true
+        onboard_to_nso_rule: "*"
+        sync_from_nso: true
+        sync_from_nso_rule: "*"
+    services:
+      bandwidth_on_demand:
+        advanced:
+          debug_optimizer: false
+          debug_optimizer_max_files: 30
+          optimizer_event_threshold_seconds: 45
+          optimizer_run_time_limit_seconds: 60
+          policy_violations: loose
+          prefer_strict_sids: false
+          sr_policy_traffic: max-measured-requested
+          update_throttle_seconds: 0
+        basic:
+          enable: false
+          link_utilization_threshold_percent: 80
+          metric_reoptimization_time: "01:30"
+          primary_objective: max-available-bandwidth
+          reoptimization_interval_seconds: 60
+      demand_matrix:
+        domains:
+          enable: false
+        global:
+          computation_cadence_minutes: 15
+          debug_max_plan_files: 1
+          debug_mode: false
+          minimum_demand_traffic_kbps: 0
+      l2vpn:
+        vpn_services:
+          service_assurance:
+            profile_type: system
+            rule_type: system
+      l3vpn:
+        vpn_services:
+          service_assurance:
+            profile_type: system
+            rule_type: system
+      local_congestion_mitigation:
+        domains:
+          advanced:
+            adjacency_hop_type: unprotected
+            auto_repair_solution: false
+            congestion_check_suspension_interval_seconds: 600
+            debug_optimizer: false
+            debug_optimizer_max_files: 40
+            deployment_timeout_seconds: 180
+            history_retention_days: 30
+            operation_mode: manual
+            optimization_objective: min-igp-metric
+            over_provisioning_factor_percent: 0
+            stay_in_area: false
+            throttle_mode_threshold: 5
+            uneven_ecmp_traffic_threshold_percent: 0
+          basic:
+            color: 2000
+            congestion_check_interval_seconds: 900
+            delete_tactical_sr_policies_when_disabled: false
+            description: LCM startup config
+            enable: false
+            max_lcm_policies_per_set: 8
+            monitored_interfaces: selected
+            profile_id: 0
+            utilization_hold_margin_percent: 5
+            utilization_threshold_percent: 100
     system_settings:
-      pre_login_disclaimer:
-        enabled: false
-        require_acknowledgement: false
-        title: Crosswork Legal Disclaimer
-        message: Welcome to Cisco Crosswork. Logging into the system means that you acknowledge and agree to comply with Cisco Crosswork terms and conditions.
-        icon: info
-      survey:
-        enabled: true
+      alarms_and_events:
+        cleanup_options:
+          all_events_days: 30
+          audit_logs_days: 30
+          device_alarms_days: 60
+          network_alarms_days: 60
+          non_security_device_alarms_cleared_days: 7
+          security_device_alarms_cleared_days: 30
+          system_alarms_days: 60
+        general:
+          syslog_processing: true
+          trap_processing: true
+        notification_destinations:
+          syslog_receivers:
+            port: 514
+            protocol: udp
+          trap_receivers:
+            notification_type: udp
+            port: 162
+            snmp_version: v2c
+      data_retention:
+        device_performance:
+          daily_retention_days: 31
+          hourly_retention_days: 7
+          raw_retention_hours: 24
+          weekly_retention_weeks: 54
+        network_performance:
+          collect_link_pm: false
+          collect_lsp_path_change: true
+          collect_lsp_pm: false
+          collect_lsp_state_change: true
+          collect_lsp_utilization: true
+          daily_retention_days: 31
+          hourly_retention_days: 7
+          raw_retention_hours: 24
+          weekly_retention_weeks: 52
       file_servers:
         ftp_enabled: false
         sftp_upload_enabled: false
-      smart_licensing:
-        mode: direct
-      data_retention:
-        device_performance:
-          raw_retention_hours: 24
-          hourly_retention_days: 7
-          daily_retention_days: 31
-          weekly_retention_weeks: 54
-        network_performance:
-          collect_lsp_state_change: true
-          collect_lsp_path_change: true
-          collect_lsp_utilization: true
-          collect_lsp_pm: false
-          collect_link_pm: false
-          raw_retention_hours: 24
-          hourly_retention_days: 7
-          daily_retention_days: 31
-          weekly_retention_weeks: 52
       performance_monitoring:
         health_settings:
           optical_zrp:
             unit: bps
+      pre_login_disclaimer:
+        enabled: false
+        icon: info
+        message: Welcome to Cisco Crosswork. Logging into the system means that you acknowledge and agree to comply with Cisco Crosswork terms and conditions.
+        require_acknowledgement: false
+        title: Crosswork Legal Disclaimer
+      smart_licensing:
+        mode: direct
+      survey:
+        enabled: true
       topology:
-        metric_thresholds:
-          unit: ms
         discovery:
-          lldp: false
           cdp: false
           lag: false
+          lldp: false
+        metric_thresholds:
+          unit: ms
       traffic_engineering:
         general_settings:
-          policy_unused_threshold_kbps: 1000
-          policy_provisioning_timeout_seconds: 60
           bandwidth_on_demand_provisioning_timeout_seconds: 90
           igp_path_request_timeout_seconds: 180
           policy_details_request_timeout_seconds: 180
-      alarms_and_events:
-        cleanup_options:
-          security_device_alarms_cleared_days: 30
-          non_security_device_alarms_cleared_days: 7
-          all_events_days: 30
-          device_alarms_days: 60
-          system_alarms_days: 60
-          network_alarms_days: 60
-          audit_logs_days: 30
-        general:
-          trap_processing: true
-          syslog_processing: true
-        notification_destinations:
-          trap_receivers:
-            port: 162
-            snmp_version: v2c
-            notification_type: udp
-          syslog_receivers:
-            port: 514
-            protocol: udp
-    providers:
-      nso_policies:
-        match: true
-        match_rule: "*"
-        onboard_to_nso: true
-        onboard_to_nso_rule: "*"
-        onboard_from_nso: false
-        onboard_from_nso_rule: "*"
-        sync_from_nso: true
-        sync_from_nso_rule: "*"
-        check_sync: true
-        check_sync_rule: "*"
+          policy_provisioning_timeout_seconds: 60
+          policy_unused_threshold_kbps: 1000
