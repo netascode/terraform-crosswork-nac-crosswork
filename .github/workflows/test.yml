@@ -46,17 +46,15 @@ jobs:
       - name: Terraform Validate
         run: terraform validate -no-color
 
-      # Disabled until the repository has the secrets WEBEX_TOKEN and WEBEX_ROOM_ID (Settings, Secrets and variables, Actions).
-      # Remove the leading "# " of every line below to turn the notification on. Same step as the other netascode modules.
-      # - name: Webex Notification
-      #   if: always() && github.event_name != 'pull_request'
-      #   uses: qsnyder/action-wxt@master
-      #   env:
-      #     TOKEN: ${{ secrets.WEBEX_TOKEN }}
-      #     ROOMID: ${{ secrets.WEBEX_ROOM_ID }}
-      #     MESSAGE: |
-      #       [**[${{ job.status }}] ${{ github.repository }} #${{ github.run_number }}**](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
-      #       * Commit: [${{ github.event.head_commit.message }}](${{ github.event.head_commit.url }})[${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }})
-      #       * Author: ${{ github.event.sender.login }}
-      #       * Branch: ${{ github.ref }} ${{ github.head_ref }}
-      #       * Event: ${{ github.event_name }}
+      - name: Webex Notification
+        if: always() && github.event_name != 'pull_request'
+        uses: qsnyder/action-wxt@master
+        env:
+          TOKEN: ${{ secrets.WEBEX_TOKEN }}
+          ROOMID: ${{ secrets.WEBEX_ROOM_ID }}
+          MESSAGE: |
+            [**[${{ job.status }}] ${{ github.repository }} #${{ github.run_number }}**](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            * Commit: [${{ github.event.head_commit.message }}](${{ github.event.head_commit.url }})[${{ github.event.pull_request.title }}](${{ github.event.pull_request.html_url }})
+            * Author: ${{ github.event.sender.login }}
+            * Branch: ${{ github.ref }} ${{ github.head_ref }}
+            * Event: ${{ github.event_name }}
