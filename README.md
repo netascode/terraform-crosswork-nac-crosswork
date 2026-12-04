@@ -1,7 +1,7 @@
 <!-- BEGIN_TF_DOCS -->
 # Terraform Network-as-Code Cisco Crosswork Module
 
-A Terraform module to configure Cisco Crosswork Network Controller.
+A Terraform module to configure Cisco Crosswork.
 
 ## Usage
 
