@@ -26,16 +26,16 @@ jobs:
         with:
           terraform_version: 1.11.0
 
-      # Temporary: the provider is not in the Terraform Registry yet, so every run builds it from source.
-      # Remove the Go Setup, Build and Provider Mirror steps once CiscoDevNet/crosswork is published.
       - name: Go Setup
+        if: github.ref == 'refs/heads/dev' || (github.event_name == 'pull_request' && github.base_ref == 'dev')
         uses: actions/setup-go@v7
         with:
           go-version: '1.26'
 
       - name: Build Local Crosswork Provider
+        if: github.ref == 'refs/heads/dev' || (github.event_name == 'pull_request' && github.base_ref == 'dev')
         run: |
-          echo "Setting up local Crosswork provider..."
+          echo "Setting up local Crosswork provider for dev branch/PR..."
 
           # Set up Go environment
           export GOPATH=$HOME/go
@@ -43,7 +43,7 @@ jobs:
           go version
 
           # Clone and build provider from source
-          git clone https://github.com/netascode/terraform-provider-crosswork.git /tmp/terraform-provider-crosswork
+          git clone https://github.com/CiscoDevNet/terraform-provider-crosswork.git /tmp/terraform-provider-crosswork
           cd /tmp/terraform-provider-crosswork
           git checkout main
           go install
@@ -51,29 +51,29 @@ jobs:
           echo "Provider binary installed at: $GOPATH/bin"
           ls -la $GOPATH/bin/terraform-provider-crosswork || echo "Binary not found"
 
-      - name: Configure Terraform Provider Mirror
+      - name: Configure Terraform Dev Overrides
+        if: github.ref == 'refs/heads/dev' || (github.event_name == 'pull_request' && github.base_ref == 'dev')
         run: |
-          # Install the provider build from a local mirror, as the Registry does not have it yet.
-          # The version in the path must satisfy the constraint of versions.tf.
-          MIRROR=$HOME/terraform-mirror
-          DIR=$MIRROR/registry.terraform.io/ciscodevnet/crosswork/0.1.0/linux_amd64
-          mkdir -p $DIR
-          cp $HOME/go/bin/terraform-provider-crosswork $DIR/terraform-provider-crosswork_v0.1.0
-
-          cat > $HOME/.terraformrc << EOF
+          cat > $HOME/.terraformrc << 'EOF'
           provider_installation {
-            filesystem_mirror {
-              path    = "$MIRROR"
-              include = ["CiscoDevNet/crosswork"]
+            # Use local provider binary built from source
+            dev_overrides {
+              "CiscoDevNet/crosswork" = "$HOME/go/bin"
             }
-            direct {
-              exclude = ["CiscoDevNet/crosswork"]
-            }
+
+            # For all other providers, install them directly from their origin provider
+            # registries as normal. If you omit this, Terraform will _only_ use
+            # the dev_overrides block, and so no other providers will be available.
+            direct {}
           }
           EOF
 
+          # Expand $HOME in the config file
+          sed -i "s|\$HOME|$HOME|g" $HOME/.terraformrc
+
           echo "Terraform configuration:"
           cat $HOME/.terraformrc
+          echo "Using local provider build for dev branch"
 
       - name: Tflint Setup
         uses: terraform-linters/setup-tflint@v6
