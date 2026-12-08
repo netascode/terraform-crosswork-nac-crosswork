@@ -59,6 +59,7 @@ resource "terraform_data" "aaa_changes" {
     crosswork_golden_config_jobs.job_7,
     crosswork_golden_config_jobs.job_8,
     crosswork_golden_config_jobs.job_9,
+    crosswork_config_template_jobs.job_9,
     crosswork_golden_config_templates.template,
     crosswork_health_settings.health_settings,
     crosswork_l2vpn_etag_sets.etag_set,

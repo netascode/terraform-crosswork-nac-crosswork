@@ -72,6 +72,7 @@ resource "crosswork_local_congestion_mitigation" "local_congestion_mitigation" {
     crosswork_tags.tag,
     crosswork_network_devices.network_device,
     crosswork_golden_config_jobs.job_9,
+    crosswork_config_template_jobs.job_9,
   ]
 }
 

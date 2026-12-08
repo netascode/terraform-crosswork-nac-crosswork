@@ -169,7 +169,8 @@ resource "crosswork_config_template_jobs" "job_0" {
 
   depends_on = [
     crosswork_network_devices.network_device,
-    crosswork_config_templates.template
+    crosswork_config_templates.template,
+    crosswork_golden_config_jobs.job_9
   ]
 }
 
