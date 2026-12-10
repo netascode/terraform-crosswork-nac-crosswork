@@ -22,6 +22,13 @@ variable "instance" {
   default     = null
 }
 
+variable "write_model_file" {
+  description = "Write the merged data model to a single YAML file, e.g. for validation, testing and troubleshooting. Value is a path relative to the root module. Set to an empty string to disable."
+  type        = string
+  default     = "model.yaml"
+  nullable    = false
+}
+
 variable "write_default_values_file" {
   description = "Write all default values to a YAML file. Value is a path pointing to the file to be created."
   type        = string
