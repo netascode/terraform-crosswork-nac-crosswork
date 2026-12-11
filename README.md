@@ -127,8 +127,8 @@ module "crosswork" {
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_crosswork"></a> [crosswork](#requirement\_crosswork) | ~> 0.1.0 |
-| <a name="requirement_local"></a> [local](#requirement\_local) | >= 2.3.0 |
-| <a name="requirement_utils"></a> [utils](#requirement\_utils) | >= 2.0.0 |
+| <a name="requirement_local"></a> [local](#requirement\_local) | >= 2.7.0 |
+| <a name="requirement_utils"></a> [utils](#requirement\_utils) | >= 2.8.0 |
 ## Inputs
 
 | Name | Description | Type | Default | Required |
@@ -140,6 +140,7 @@ module "crosswork" {
 | <a name="input_instance"></a> [instance](#input\_instance) | Name of the provider instance (controller) the resources are created on. Leave it unset to use the default instance. | `string` | `null` | no |
 | <a name="input_model"></a> [model](#input\_model) | As an alternative to YAML files, a native Terraform data structure can be provided as well. | `map(any)` | `{}` | no |
 | <a name="input_write_default_values_file"></a> [write\_default\_values\_file](#input\_write\_default\_values\_file) | Write all default values to a YAML file. Value is a path pointing to the file to be created. | `string` | `""` | no |
+| <a name="input_write_model_file"></a> [write\_model\_file](#input\_write\_model\_file) | Write the merged data model to a single YAML file, e.g. for validation, testing and troubleshooting. Value is a path relative to the root module. Set to an empty string to disable. | `string` | `"model.yaml"` | no |
 | <a name="input_yaml_directories"></a> [yaml\_directories](#input\_yaml\_directories) | List of paths to YAML directories. | `list(string)` | `[]` | no |
 | <a name="input_yaml_files"></a> [yaml\_files](#input\_yaml\_files) | List of paths to YAML files. | `list(string)` | `[]` | no |
 ## Outputs
@@ -272,6 +273,7 @@ module "crosswork" {
 | [crosswork_trap_destination.trap](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/trap_destination) | resource |
 | [crosswork_users.user](https://registry.terraform.io/providers/CiscoDevNet/crosswork/latest/docs/resources/users) | resource |
 | [local_sensitive_file.defaults](https://registry.terraform.io/providers/hashicorp/local/latest/docs/resources/sensitive_file) | resource |
+| [local_sensitive_file.model](https://registry.terraform.io/providers/hashicorp/local/latest/docs/resources/sensitive_file) | resource |
 | [terraform_data.aaa_changes](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.aaa_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.config_templates_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
