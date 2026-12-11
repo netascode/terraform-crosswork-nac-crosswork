@@ -1,3 +1,13 @@
+## 0.2.0
+
+### New Features
+
+- Add `write_model_file` variable (default `model.yaml`): writes the merged data model, for `nac validate` and `nac test`; set it to an empty string to disable
+
+### Other Changes
+
+- The module reads its default values from `nac/defaults.yaml`, which is published with the schema, the example rule and the example test; the `defaults/` folder is removed
+
 ## 0.1.0
 
 ### New Features
