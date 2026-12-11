@@ -1,0 +1,1 @@
+- The module reads its default values from `nac/defaults.yaml`, which is published with the schema, the example rule and the example test; the `defaults/` folder is removed
