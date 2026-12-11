@@ -1,1 +1,0 @@
-- Add `write_model_file` variable (default `model.yaml`): writes the merged data model, for `nac validate` and `nac test`; set it to an empty string to disable
