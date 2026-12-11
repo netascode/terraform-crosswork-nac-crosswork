@@ -1,6 +1,6 @@
-# Changelog
-
 ## 0.1.0
+
+### New Features
 
 - Administration: users, lock users, roles, tags, device access groups and their device assignment
 - AAA: LDAP, RADIUS, SSO and TACACS+ servers, password policy, session settings
