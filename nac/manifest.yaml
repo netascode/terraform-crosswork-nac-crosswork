@@ -1,0 +1,13 @@
+schema: 1
+tools:
+  nac-validate: 2.2.0
+  nac-test: 2.1.0
+config:
+  render:
+    resource: local_sensitive_file.model
+    output: model.yaml
+  env:
+    required:
+    - CW_URL
+    - CW_USERNAME
+    - CW_PASSWORD

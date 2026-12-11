@@ -1,0 +1,1320 @@
+---
+crosswork: include('crosswork', required=False)
+defaults: any(required=False)
+---
+crosswork:
+  administration: include('administration', required=False)
+  alerts: include('alerts', required=False)
+  data_gateways: include('data_gateways', required=False)
+  device_management: include('device_management', required=False)
+  golden_configuration: include('golden_configuration', required=False)
+  providers: include('providers', required=False)
+  services: include('services', required=False)
+  system_settings: include('system_settings', required=False)
+
+aaa:
+  tacacs_servers: list(include('aaa_tacacs_servers'), required=False)
+  radius_servers: list(include('aaa_radius_servers'), required=False)
+  ldap_servers: list(include('aaa_ldap_servers'), required=False)
+  sso_services: list(include('aaa_sso_services'), required=False)
+  session_settings: include('aaa_session_settings', required=False)
+  password_policies: include('aaa_password_policies', required=False)
+
+aaa_tacacs_servers:
+  host: str(min=1)
+  order: int(min=10, max=99)
+  secret: str()
+  secret_version: int(min=1, required=False)
+  service: str(min=1)
+  port: int(min=1, max=65535, required=False)
+  secret_format: enum('ascii', 'hex', required=False)
+  retries: int(min=0, max=10, required=False)
+  auth_type: enum('chap', 'pap', required=False)
+  device_access_group_attribute: str(min=1, required=False)
+  policy_id: str(min=1, required=False)
+  retransmit_timeout: int(min=0, max=30, required=False)
+  interface: ip(version=4, required=False)
+
+aaa_radius_servers:
+  host: str(min=1)
+  order: int(min=10, max=99)
+  secret: str()
+  secret_version: int(min=1, required=False)
+  port: int(min=1, max=65535, required=False)
+  secret_format: enum('ascii', 'hex', required=False)
+  retries: int(min=0, max=10, required=False)
+  auth_type: enum('chap', 'pap', required=False)
+  device_access_group_attribute: str(min=1, required=False)
+  policy_id: str(min=1, required=False)
+  retransmit_timeout: int(min=0, max=30, required=False)
+
+aaa_ldap_servers:
+  name: str(min=1)
+  order: int(min=10, max=99)
+  host: str(min=1)
+  port: int(min=1, max=65535)
+  bind_dn: str(min=1)
+  bind_credential: str()
+  bind_credential_version: int(min=1, required=False)
+  base_dn: str(min=1)
+  user_filter: str(min=1, required=False)
+  dn_format: str(min=1)
+  principal_attribute_id: str(min=1)
+  policy_base_dn: str(min=1)
+  policy_map_attribute: str(min=1)
+  policy_id: str(min=1)
+  device_access_group_attribute: str(min=1, required=False)
+  connect_timeout: int(min=0, max=30, required=False)
+
+aaa_sso_services:
+  name: regex('^[A-Za-z0-9]+$')
+  evaluation_order: int(min=1)
+  metadata_file: regex('^.+\.xml$')
+
+aaa_session_settings:
+  fallback: enum('never', 'no-response', 'no-response-or-authentication-failure', required=False)
+  idle_timeout: enum('10m', '15m', '1h', '2h', '30m', '8h', required=False)
+  parallel_sessions: int(min=5, max=400, required=False)
+  parallel_sessions_per_user: int(min=1, max=400, required=False)
+  source_ip_auditing: bool(required=False)
+
+aaa_password_policies:
+  min_length: int(min=8, max=72, required=False)
+  no_username: bool(required=False)
+  no_cisco_variant: bool(required=False)
+  no_char_repetition: bool(required=False)
+  change_on_first_login: bool(required=False)
+  min_changed_characters: int(min=1, max=72, required=False)
+  password_reuse_limit: int(min=3, max=24, required=False)
+  password_reuse_days: int(min=1, max=365, required=False)
+  lockout_attempts: int(min=1, max=10, required=False)
+  lockout_minutes: int(min=1, max=900, required=False)
+  expiry_days: int(min=30, max=999, required=False)
+  expiry_warning_days: int(min=7, max=60, required=False)
+
+administration:
+  aaa: include('aaa', required=False)
+  roles: list(include('roles'), required=False)
+  device_access_groups: list(include('device_access_groups'), required=False)
+  users: list(include('users'), required=False)
+  tags: list(include('tags'), required=False)
+
+roles:
+  name: str()
+  api_permissions: list(any(include('roles_api_permission_category'), include('roles_api_permission_row')), required=False)
+  task_permissions: list(any(enum('bandwidth-on-demand-configuration', 'circuit-style-sr-te-configuration', 'device-access-group-management', 'export-audit-logs', 'function-pack-deployment', 'local-congestion-mitigation-all-domains', 'provisioning', 'view-audit-logs'), regex('^local-congestion-mitigation-domain-[0-9]+$')), required=False)
+
+roles_api_permission_category:
+  category: enum('aaa', 'administrative-operations', 'alarms-and-events', 'automated-assurance-dss-instance', 'cnc', 'collection-infra', 'crosswork-optimization-engine', 'data-gateway-global-settings', 'data-gateway-troubleshooting', 'device-configuration', 'device-monitoring', 'enso', 'inventory', 'licensing', 'metric-manager', 'nso-management', 'path-analytics', 'platform', 'probe-manager', 'proxy', 'service-health', 'software-image-management', 'topology', 'topology-restconf', 'workflow-manager', 'workflow-manager-solutions', 'zero-touch-provisioning')
+  access: enum('read', 'write', 'delete', 'read-write', 'read-delete', 'write-delete', 'read-write-delete')
+
+roles_api_permission_row:
+  task: enum('adapter-handler', 'alarm-notification-policies', 'alarm-settings', 'alarm-suppression-policies', 'alarms-and-events-restconf', 'alarms-events', 'archiver-apis', 'assurance-graph-manager-apis', 'automation-apis', 'cat-fp-deployment-manager-apis', 'cat-inventory-restconf-apis', 'cat-istp-rest-apis', 'cat-service-overlay', 'cat-sh-ui', 'cat-ui', 'collection-apis', 'common-licensing-management-service-clms-apis', 'config-manager-apis', 'config-service', 'crosswork-proxy-apis', 'data-gateway-global-parameters-api', 'data-gateway-global-resources-reset-api', 'data-gateway-global-resources-update-api', 'data-gateway-manager-apis', 'data-gateway-reboot-api', 'data-gateway-showtech-api', 'data-store-service-administrator-settings', 'data-store-service-api', 'device-configuration', 'device-configuration-backup', 'device-configuration-deployment', 'device-configuration-preferences', 'device-configuration-restore', 'device-configuration-template', 'device-inventory', 'device-inventory-restconf', 'diagnostic-information', 'enso-geo-data-tarball-download-api-https', 'event-type-handler', 'export-unsanitized-device-configuration', 'external-notification-subscription', 'fleetupgrade-apis', 'form-export-handler', 'form-handler', 'form-import-handler', 'function-pack-deployment-apis', 'geo', 'golden-config-apis', 'grouping', 'heuristic-package-manager-apis', 'http-event-handler', 'image-repository-apis', 'image-service', 'inventory-apis', 'inventory-job', 'inventory-lite-apis', 'jobs-handler', 'know-my-role-read-only', 'logging', 'metric-manager', 'metric-scheduler-apis', 'mop-apis', 'network-inventory', 'nso-connector-apis', 'oam-service-apis', 'optima-analytics', 'optima-analytics-service', 'optimization-engine-restconf', 'optimization-engine-restconf-api-for-backwards-compatibility', 'optimization-engine-ui', 'password-change', 'path-analytics-get-paths', 'path-analytics-get-registrations-register-unregister', 'path-analytics-subscribe', 'path-analytics-ui', 'performance-monitoring-dashboards', 'performance-monitoring-data-retention', 'performance-monitoring-export-apis', 'performance-monitoring-policies', 'performance-monitoring-restconf', 'platform-apis', 'probe-manager-apis', 'remote-authentication-servers-integration', 'resource-export-handler', 'resource-handler', 'resource-import-handler', 'resource-type-handler', 'restconf-notification-subscription', 'schedule-handler', 'secret-handler', 'secret-type-handler', 'showtech', 'swim', 'task-handler', 'te-auto-policy-binding-service', 'topo-restconf-api-for-backwards-compatibility', 'topology', 'topology-restconf', 'user-preferences', 'user-selected-preferences', 'users-and-roles-management', 'views', 'worker-handler', 'worker-profile-handler', 'workflow-default-settings-handler', 'workflow-export-handler', 'workflow-handler', 'workflow-import-handler', 'workflow-mcp-handler', 'workflow-payload-handler', 'workflow-public-key-handler', 'ztp-service')
+  access: enum('read', 'write', 'delete', 'read-write', 'read-delete', 'write-delete', 'read-write-delete')
+
+device_access_groups:
+  name: str(min=1, max=255)
+  description: str(max=255, required=False)
+  subgroups: list(include('device_access_groups'), required=False)
+  devices: list(str(), required=False)
+
+users:
+  username: str(min=2, max=50)
+  password: str()
+  password_version: int(min=1, required=False)
+  first_name: str()
+  last_name: str()
+  role: str()
+  device_access_groups: list(str(), min=1)
+  locked: bool(required=False)
+
+tags:
+  name: regex('^[A-Za-z0-9._-]{1,128}$')
+  category: regex('^[A-Za-z0-9._-]{1,128}$')
+
+alerts:
+  notification_policies: list(include('notification_policies'), required=False)
+  suppression_policies: list(include('suppression_policies'), required=False)
+
+notification_policies:
+  name: str(min=1, max=200)
+  type: enum('system', 'device')
+  description: str(max=255, required=False)
+  criteria: str(min=1, required=False)
+  device_group: str(min=1, required=False)
+  filters: list(include('notification_policies_filters'), min=1, required=False)
+  trap_receivers: list(str(min=1, max=128), required=False)
+  syslog_receivers: list(str(min=1, max=128), required=False)
+
+notification_policies_filters:
+  severities: list(enum('critical', 'major', 'minor', 'warning', 'information'), min=1, required=False)
+  category: str(min=1, max=127, required=False)
+  event_types: list(str(min=1, max=255), min=1, required=False)
+
+suppression_policies:
+  name: str(min=1, max=255)
+  description: str(required=False)
+  suppress: enum('alarms', 'alarms_and_events')
+  device_group: str(min=1, required=False)
+  event_types: list(str(min=1), min=1)
+
+data_gateways:
+  pools: list(include('data_gateways_pools'), required=False)
+  destinations: list(include('data_gateways_destinations'), required=False)
+  global_parameters: include('data_gateways_global_parameters', required=False)
+  resource_configurations: include('data_gateways_resource_configurations', required=False)
+  collection_jobs: include('data_gateways_collection_jobs', required=False)
+
+data_gateways_pools:
+  name: regex('^[A-Za-z0-9_.-]+$')
+  description: str(required=False)
+  virtual_ips: list(str(), min=1)
+  prefix_length: int(min=0, max=128)
+  spares: int(min=0, required=False)
+  instances: list(str(), min=1)
+  cdg_readiness_timeout: int(min=30, max=1800, required=False)
+
+data_gateways_destinations:
+  name: regex('^[A-Za-z0-9_.-]+$')
+  data_source: enum('application', 'data-gateway')
+  server_type: enum('grpc', 'kafka')
+  encoding: enum('gpbkv', 'json', required=False)
+  compression_method: enum('deflate', 'gzip', 'none', 'snappy', 'zstd')
+  dispatch_type: enum('stream', 'unary', required=False)
+  max_message_size: int(min=1000000, max=100000000, required=False)
+  buffer_memory: int(min=52428800, max=314572800, required=False)
+  batch_size: int(min=16384, max=52428800, required=False)
+  linger_time: int(min=0, max=5000, required=False)
+  request_timeout: int(min=30, max=60, required=False)
+  collectors: list(include('data_gateways_destinations_collectors'), required=False)
+  connections: list(include('data_gateways_destinations_connections'), min=1)
+  secure: bool(required=False)
+  auth_type: enum('mutual', 'server', required=False)
+
+data_gateways_destinations_collectors:
+  name: enum('CLI', 'GNMI', 'MDT', 'SNMP', 'SYSLOG')
+  buffer_memory: int(min=52428800, max=314572800, required=False)
+  batch_size: int(min=16384, max=52428800, required=False)
+  linger_time: int(min=0, max=5000, required=False)
+  request_timeout: int(min=30, max=60, required=False)
+
+data_gateways_destinations_connections:
+  address: ip(version=4, required=False)
+  prefix_length: int(min=1, max=32, required=False)
+  host_name: str(required=False)
+  domain_name: str(required=False)
+  port: int(min=1024, max=65535)
+
+data_gateways_global_parameters:
+  cli_sessions: int(min=1, max=50, required=False)
+  ssh_session_timeout: int(min=5, max=900, required=False)
+  snmp_trap_port: int(min=1, max=65535, required=False)
+  syslog_udp_port: int(min=1, max=65535, required=False)
+  syslog_tcp_port: int(min=1, max=65535, required=False)
+  syslog_tls_port: int(min=1, max=65535, required=False)
+  resync_snmpv3_details: bool(required=False)
+
+data_gateways_resource_configurations:
+  update_timeout: int(min=30, max=1800, required=False)
+  collectors: list(include('data_gateways_resource_configurations_collectors'), required=False)
+
+data_gateways_resource_configurations_collectors:
+  name: enum('CLI', 'GNMI', 'MDT', 'NETCONF', 'SNMP', 'SYSLOG')
+  memory: int(min=500, max=153600, required=False)
+  enabled: bool(required=False)
+
+data_gateways_collection_jobs:
+  cadence: include('data_gateways_collection_jobs_cadence', required=False)
+  jobs: list(include('data_gateways_collection_jobs_jobs'), required=False)
+
+data_gateways_collection_jobs_cadence:
+  reachability_check: include('data_gateways_collection_jobs_cadence_interval', required=False)
+  snmp_check: include('data_gateways_collection_jobs_cadence_interval', required=False)
+  te_tunnel_id: include('data_gateways_collection_jobs_cadence_interval', required=False)
+  show_clock: include('data_gateways_collection_jobs_cadence_interval', required=False)
+
+data_gateways_collection_jobs_cadence_interval:
+  hours: int(min=0, max=24)
+  minutes: int(min=0, max=59)
+
+data_gateways_collection_jobs_jobs:
+  application_id: regex('^[A-Za-z0-9._/-]{1,128}$')
+  context_id: regex('^[A-Za-z0-9._/:-]{1,256}$')
+  collector_type: enum('CLI', 'SNMP')
+  devices: list(str(), min=1, required=False)
+  device_tag: str(required=False)
+  destination: str()
+  cli_sensors: list(include('data_gateways_collection_jobs_jobs_cli_sensors'), min=1, required=False)
+  snmp_sensors: list(include('data_gateways_collection_jobs_jobs_snmp_sensors'), min=1, required=False)
+
+data_gateways_collection_jobs_jobs_cli_sensors:
+  command: str()
+  cadence: int(min=1)
+  topic: str()
+
+data_gateways_collection_jobs_jobs_snmp_sensors:
+  oid: regex('^[0-9]+(\\.[0-9]+)*$')
+  operation: enum('COLUMN', 'SCALAR', 'TABLE', 'WALK')
+  cadence: int(min=1)
+  topic: str()
+
+device_management:
+  configuration: include('configuration', required=False)
+  credential_profiles: list(include('credential_profiles'), required=False)
+  device_groups: list(include('device_groups'), required=False)
+  network_devices: list(include('network_devices'), required=False)
+  port_groups: list(include('port_groups'), required=False)
+  performance_policies: list(include('performance_policies'), required=False)
+
+configuration:
+  templates: list(include('configuration_templates'), required=False)
+  preferences: include('configuration_preferences', required=False)
+  backup_and_restore: include('configuration_backup_and_restore', required=False)
+
+configuration_templates:
+  name: regex('^[A-Za-z0-9_-]{1,149}$')
+  file: regex('^.+\.vm$')
+  description: str(max=255, required=False)
+  tags: list(str(max=64), required=False)
+  category: enum('DEVICE', 'INTERFACE', 'MODULE', required=False)
+  device_types: list(str(min=1), required=False)
+  users: list(str(min=1), required=False)
+  read_template: bool(required=False)
+  version: int(min=1, required=False)
+  notes: str(required=False)
+  order: int(min=0, max=9, required=False)
+  variables: list(include('configuration_templates_variables'), required=False)
+  devices: list(str(), min=1, required=False)
+  device_groups: list(str(), min=1, required=False)
+  backup_before_deploy: bool(required=False)
+  rollback_on_failure: bool(required=False)
+  deployment_timeout: int(min=10, max=86400, required=False)
+
+configuration_templates_variables:
+  name: regex('^[A-Za-z_][A-Za-z0-9_]{0,63}$')
+  display_name: str(min=1, required=False)
+  description: str(required=False)
+  type: enum('checkbox', 'dropdown', 'integer', 'ipv4_address', 'radio_button', 'string', 'text_area')
+  value: any()
+  options: list(str(min=1), min=1, required=False)
+  mandatory: bool(required=False)
+
+configuration_preferences:
+  timeout: int(min=60, max=900, required=False)
+  max_backup_versions: int(min=0, max=52, required=False)
+  max_backup_retention_days: int(min=0, max=365, required=False)
+  alarm_threshold: int(min=1, max=10, required=False)
+  job_retention_days: int(min=7, max=14, required=False)
+  backup_on_device_add: bool(required=False)
+  backup_on_config_change: bool(required=False)
+  hold_off_timer: int(min=60, max=600, required=False)
+  copy_using_ems: bool(required=False)
+  syslog_and_traps: bool(required=False)
+  synchronize_with_nso: bool(required=False)
+
+configuration_backup_and_restore:
+  backup_jobs: list(include('configuration_backup_and_restore_backup_jobs'), required=False)
+
+configuration_backup_and_restore_backup_jobs:
+  name: regex('^[A-Za-z0-9][A-Za-z0-9_@.:-]{0,127}$')
+  start_at_time: regex('^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$')
+  repeat_every_hours: int(min=1, max=23, required=False)
+  repeat_every_days: int(min=1, max=31, required=False)
+  repeat_every_week_days: list(enum('FRIDAY', 'MONDAY', 'SATURDAY', 'SUNDAY', 'THURSDAY', 'TUESDAY', 'WEDNESDAY'), min=1, max=7, required=False)
+  repeat_every_months: int(min=1, max=12, required=False)
+  devices: list(str(), min=1, required=False)
+  device_groups: list(str(), min=1, required=False)
+
+credential_profiles:
+  name: str()
+  credentials: list(any(include('credential_profiles_userpass'), include('credential_profiles_snmpv2'), include('credential_profiles_snmpv3')), required=False)
+
+credential_profiles_userpass:
+  type: enum('SSH', 'NETCONF', 'HTTP', 'HTTPS', 'TELNET', 'GRPC', 'GNMI')
+  user_name: str()
+  password: str()
+  password_version: int(min=1, required=False)
+  enable_password: bool(required=False)
+  enable_password_value: str(required=False)
+  enable_password_value_version: int(min=1, required=False)
+
+credential_profiles_snmpv2:
+  type: enum('SNMPv2')
+  read_community: str(required=False)
+  read_community_version: int(min=1, required=False)
+  write_community: str(required=False)
+  write_community_version: int(min=1, required=False)
+
+credential_profiles_snmpv3:
+  type: enum('SNMPv3')
+  user_name: str()
+  security_level: enum('NO_AUTH_NO_PRIV', 'AUTH_NO_PRIV', 'AUTH_PRIV', required=False)
+  auth_type: enum('HMAC_MD5', 'HMAC_SHA', 'HMAC_SHA2_512', 'HMAC_SHA2_384', 'HMAC_SHA2_256', 'HMAC_SHA2_224', required=False)
+  auth_password: str(required=False)
+  auth_password_version: int(min=1, required=False)
+  priv_type: enum('CFB_AES_128', 'CBC_DES_56', 'CFB_AES_192', 'CFB_AES_256', 'CBC_3_DES', required=False)
+  priv_password: str(required=False)
+  priv_password_version: int(min=1, required=False)
+
+device_groups:
+  name: str(min=1, max=255)
+  description: str(max=255, required=False)
+  subgroups: list(include('device_groups'), required=False)
+  devices: list(str(), required=False)
+
+network_devices:
+  name: regex('^[A-Za-z0-9._-]{1,128}$')
+  host_name: str(min=1, required=False)
+  admin_state: enum('Up', 'Down', 'Unmanaged', required=False)
+  reachability_check: enum('Enable', 'Disable', required=False)
+  serial_number: str(required=False)
+  mac_address: regex('^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$', required=False)
+  device_type: enum('Router', 'Switch', 'Unknown', required=False)
+  software_type: str(required=False)
+  software_version: str(required=False)
+  product_type: str(required=False)
+  syslog_format: enum('RFC_5424', 'RFC_3164', 'Unknown', required=False)
+  cli_cache_enabled: bool(required=False)
+  data_gateway: str(required=False)
+  connectivity: include('network_devices_connectivity', required=False)
+  providers: include('network_devices_providers', required=False)
+  routing: include('network_devices_routing', required=False)
+  telemetry: include('network_devices_telemetry', required=False)
+  location: include('network_devices_location', required=False)
+  tags: list(str(), required=False)
+  config_templates: list(include('network_devices_config_templates'), min=1, required=False)
+  golden_configuration: include('network_devices_golden_configuration', required=False)
+
+network_devices_connectivity:
+  credential_profile: str()
+  capabilities: list(enum('YANG_MDT', 'YANG_CLI', 'SNMP', 'GNMI'), required=False)
+  protocols: list(include('network_devices_connectivity_protocols'), min=1)
+
+network_devices_connectivity_protocols:
+  protocol: enum('SSH', 'SNMP', 'NETCONF', 'HTTP', 'HTTPS', 'TELNET', 'GNMI', 'GRPC')
+  ip_address: regex('^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$')
+  prefix_length: int(min=1, max=32)
+  port: int(min=1, max=65535, required=False)
+  timeout: int(min=1, required=False)
+  encoding_type: enum('JSON', 'BYTES', 'PROTO', 'ASCII', 'JSON_IETF', required=False)
+  encryption: enum('NONE', 'AES128-CTR', 'AES192-CTR', 'AES256-CTR', 'AES128-GCM@OPENSSH.COM', 'AES256-GCM@OPENSSH.COM', 'AES128-CBC', 'AES192-CBC', 'AES256-CBC', '3DES-CBC', required=False)
+  trap_source_ip: regex('^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', required=False)
+  disable_trap_community_check: bool(required=False)
+
+network_devices_providers:
+  family: enum('NSO')
+  name: str()
+
+network_devices_routing:
+  isis_system_id: regex('^[0-9A-Fa-f]{4}(\\.[0-9A-Fa-f]{4}){2}$', required=False)
+  ospf_router_id: regex('^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', required=False)
+  te_router_id: regex('^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', required=False)
+  ipv6_router_id: regex('^[0-9A-Fa-f:]+$', required=False)
+
+network_devices_telemetry:
+  vrf: str(required=False)
+  source_interface: str(required=False)
+  opt_out_of_mdt_config: bool(required=False)
+
+network_devices_location:
+  building: str(required=False)
+  street: str(required=False)
+  city: str(required=False)
+  state: str(required=False)
+  country: str(required=False)
+  region: str(required=False)
+  zip: str(required=False)
+  latitude: num(min=-90, max=90, required=False)
+  longitude: num(min=-180, max=180, required=False)
+  altitude: num(required=False)
+
+network_devices_config_templates:
+  name: str()
+  variables: list(include('network_devices_config_templates_variables'), required=False)
+
+network_devices_config_templates_variables:
+  name: regex('^[A-Za-z_][A-Za-z0-9_]{0,63}$')
+  value: any()
+
+network_devices_golden_configuration:
+  templates: list(include('network_devices_golden_configuration_templates'), min=1)
+
+network_devices_golden_configuration_templates:
+  name: str()
+  variables: list(include('network_devices_golden_configuration_templates_variables'), required=False)
+
+network_devices_golden_configuration_templates_variables:
+  name: regex('^[A-Za-z_][A-Za-z0-9_]{0,63}$')
+  type: enum('JSON', 'STRING', required=False)
+  value: any()
+  value_version: int(min=1, required=False)
+
+port_groups:
+  name: str(min=1, max=255)
+  description: str(max=255, required=False)
+  ports: list(include('port_groups_ports'), required=False)
+  dynamic_rules: list(include('port_groups_dynamic_rules'), required=False)
+
+port_groups_ports:
+  device: str()
+  port_name: str(min=1)
+
+port_groups_dynamic_rules:
+  conditions: list(include('port_groups_dynamic_rules_conditions'), min=1)
+
+port_groups_dynamic_rules_conditions:
+  attribute: enum('name', 'admin_status', 'oper_status', 'type', 'speed')
+  operator: enum('equals', 'not_equals', 'matches', 'not_matches', 'contains', 'not_contains', 'starts_with', 'ends_with', 'blank', 'not_blank', 'greater_than', 'greater_than_or_equals', 'less_than', 'less_than_or_equals')
+  value: str(required=False)
+
+performance_policies:
+  name: str(min=1, max=255)
+  description: str(max=1024, required=False)
+  contact: str(min=1, max=900, required=False)
+  type: enum('device-health', 'gnss', 'interface-health', 'lsp-traffic', 'optical-sfp', 'optical-zrp', 'ptp-synce', 'qos', 'srv6-traffic-accounting')
+  active: bool(required=False)
+  devices: list(str(), min=1, required=False)
+  device_groups: list(str(), min=1, required=False)
+  port_groups: list(str(), min=1, required=False)
+  metrics: list(include('performance_policies_metrics'), min=1)
+
+performance_policies_metrics:
+  name: enum('cpu-utilization', 'crc', 'device-availability', 'environment-temperature', 'gnss', 'input-quality-level', 'lsp-traffic', 'memory-pool-utilization', 'optical-sfp', 'optics-lane', 'otu-controllers-info', 'ptp', 'quality-of-service', 'statistics', 'transmitted-traffic-rate')
+  polling_frequency: enum('none', '5m', '10m', '15m', '30m', '1h')
+  thresholds: list(include('performance_policies_metrics_thresholds'), min=1, required=False)
+
+performance_policies_metrics_thresholds:
+  metric: enum('average-receive-power', 'average-transmit-power', 'cpu-utilization', 'crc-errors', 'crc-errors-rate', 'device-inlet-temperature', 'dropped-packets', 'dropped-packets-rate', 'dropped-traffic', 'dropped-traffic-rate', 'environment-temperature', 'error-corrected-bits', 'in-packet-drops', 'in-packet-drops-rate', 'in-packet-errors', 'in-packet-errors-rate', 'in-packet-rate', 'in-traffic-rate', 'in-traffic-utilization', 'maximum-receive-power', 'maximum-transmit-power', 'memory-pool-utilization', 'minimum-receive-power', 'minimum-transmit-power', 'out-packet-drops', 'out-packet-drops-rate', 'out-packet-errors', 'out-packet-errors-rate', 'out-packet-rate', 'out-packets-rate', 'out-traffic-rate', 'out-traffic-utilization', 'post-fec-ber', 'pre-fec-ber', 'q-factor', 'q-margin', 'received-optical-power', 'temperature', 'transmitted-bias-current', 'transmitted-optical-power', 'transmitted-traffic-rate', 'uncorrectable-words', 'voltage')
+  conditions: list(include('performance_policies_metrics_thresholds_conditions'), min=1)
+
+performance_policies_metrics_thresholds_conditions:
+  type: enum('alarm', 'event', required=False)
+  operator: enum('equals', 'greater-than', 'greater-than-or-equals', 'less-than', 'less-than-or-equals')
+  value: num()
+  count: int(min=1, max=100)
+  severity: enum('critical', 'major', 'minor', 'warning', required=False)
+  match_cos: list(int(min=0, max=7), min=1, required=False)
+
+golden_configuration:
+  global_variables: list(include('golden_configuration_global_variables'), required=False)
+  templates: list(include('golden_configuration_templates'), required=False)
+
+golden_configuration_global_variables:
+  name: regex('^[A-Za-z_][A-Za-z0-9_]{0,63}$')
+  type: enum('JSON', 'STRING', required=False)
+  value: any()
+  value_version: int(min=1, required=False)
+
+golden_configuration_templates:
+  name: regex('^[A-Za-z][A-Za-z0-9_-]{0,63}$')
+  file: regex('^.+\.j2$')
+  description: str(max=255, required=False)
+  tags: list(str(max=64), required=False)
+  mode: enum('merge', 'replace', required=False)
+  config_type: enum('c-style', 'j-style', 'json', 'native', 'xml', required=False)
+  vendor: enum('Cisco Systems', required=False)
+  software_type: enum('IOS XR', required=False)
+  product_series: list(enum('Cisco 8000 Series Routers', 'Cisco ASR 9000 Series Aggregation Services Routers', 'Cisco Network Convergence System 540 Series Routers', 'Cisco Network Convergence System 540L Series Routers', 'Cisco Network Convergence System 5500 Series', 'Cisco Network Convergence System 5700 Series Routers', 'Cisco XRv 9000 Series Virtual Routers'), min=1)
+  global_schedule_audit: bool(required=False)
+  variables: list(include('golden_configuration_templates_variables'), required=False)
+  devices: list(str(), required=False)
+  order: int(min=0, max=9, required=False)
+  mop: enum('Default Golden Config - Cisco', required=False)
+  parallel_execution: int(min=1, required=False)
+  acceptable_failures: int(min=0, required=False)
+  job_tags: list(str(max=64), required=False)
+  deployment_timeout: int(min=10, max=86400, required=False)
+  force_delete: bool(required=False)
+
+golden_configuration_templates_variables:
+  name: regex('^[A-Za-z_][A-Za-z0-9_]{0,63}$')
+  type: enum('JSON', 'STRING', required=False)
+  value: any()
+  value_version: int(min=1, required=False)
+
+providers:
+  profiles: list(include('providers_profiles'), required=False)
+  nso_policies: list(include('providers_nso_policies'), required=False)
+
+providers_profiles:
+  name: regex('^[A-Za-z0-9._-]{1,128}$')
+  family: enum('NSO', 'WAE', 'SR_PCE', 'SYSLOG_STORAGE', 'ALERT', 'PROXY', 'ONC', 'ACCEDIAN_PROXY')
+  credential_profile: str()
+  certificate_profile: str(required=False)
+  connectivity: list(include('providers_profiles_connectivity'), min=1)
+  models: list(include('providers_profiles_models'), min=1, required=False)
+  properties: map(str(), required=False)
+
+providers_profiles_connectivity:
+  protocol: enum('SSH', 'NETCONF', 'HTTP', 'HTTPS', 'GRPC', 'GNMI')
+  ip_address: regex('^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$', required=False)
+  fqdn: include('providers_profiles_connectivity_fqdn', required=False)
+  port: int(min=1, max=65535)
+  timeout: int(min=0, required=False)
+  encoding_type: enum('JSON', 'BYTES', 'PROTO', 'ASCII', 'JSON_IETF', required=False)
+
+providers_profiles_connectivity_fqdn:
+  host_name: str()
+  domain_name: str()
+
+providers_profiles_models:
+  prefix: enum('cisco-ios-xr', 'cisco-nx-os', 'cisco-ios-xe')
+  version: str()
+
+providers_nso_policies:
+  provider_name: regex('^[A-Za-z0-9._-]{1,128}$')
+  match: bool(required=False)
+  match_rule: str(min=1, max=4096, required=False)
+  onboard_to_nso: bool(required=False)
+  onboard_to_nso_rule: str(min=1, max=4096, required=False)
+  onboard_from_nso: bool(required=False)
+  onboard_from_nso_rule: str(min=1, max=4096, required=False)
+  sync_from_nso: bool(required=False)
+  sync_from_nso_rule: str(min=1, max=4096, required=False)
+  check_sync: bool(required=False)
+  check_sync_rule: str(min=1, max=4096, required=False)
+  neds: list(include('providers_nso_policies_neds'), required=False)
+
+providers_nso_policies_neds:
+  ned: str(min=1)
+  rule: str(min=1, max=4096)
+
+services:
+  resource_pools: list(include('resource_pools'), required=False)
+  l2vpn: include('l2vpn', required=False)
+  l3vpn: include('l3vpn', required=False)
+  sr_te: include('sr_te', required=False)
+  bandwidth_on_demand: include('bandwidth_on_demand', required=False)
+  demand_matrix: include('demand_matrix', required=False)
+  local_congestion_mitigation: include('local_congestion_mitigation', required=False)
+
+resource_pools:
+  name: str(min=1)
+  range_start: int(min=0, max=4294967295)
+  range_end: int(min=0, max=4294967295)
+
+l2vpn:
+  id_pools: include('l2vpn_id_pools', required=False)
+  tag_sets: list(include('l2vpn_tag_sets'), required=False)
+  rd_sets: list(include('l2vpn_rd_sets'), required=False)
+  evpn_route_type_sets: list(include('l2vpn_evpn_route_type_sets'), required=False)
+  etag_sets: list(include('l2vpn_etag_sets'), required=False)
+  routing_policies: list(include('l2vpn_routing_policies'), required=False)
+  qos_profiles: list(str(min=1), required=False)
+  y1731_profiles: list(include('l2vpn_y1731_profiles'), required=False)
+  vpn_services: list(include('l2vpn_vpn_services'), required=False)
+
+l2vpn_id_pools:
+  evi_id_pool: str(min=1, required=False)
+  evi_source_target_pool: str(min=1, required=False)
+  rt_pool: str(min=1, required=False)
+
+l2vpn_tag_sets:
+  name: str(min=1)
+  value: int(min=1, max=4294967295, required=False)
+  co_flag: enum('01', '10', required=False)
+
+l2vpn_rd_sets:
+  name: str(min=1)
+  values: list(str(min=1), required=False)
+
+l2vpn_evpn_route_type_sets:
+  name: str(min=1)
+  values: list(int(min=0, max=11), required=False)
+
+l2vpn_etag_sets:
+  name: str(min=1)
+  values: list(int(min=0, max=4294967295), required=False)
+
+l2vpn_routing_policies:
+  name: str(min=1)
+  statements: list(include('l2vpn_routing_policies_statements'), required=False)
+
+l2vpn_routing_policies_statements:
+  name: str(min=1)
+  conditions: include('l2vpn_routing_policies_conditions', required=False)
+  actions: include('l2vpn_routing_policies_actions')
+
+l2vpn_routing_policies_conditions:
+  match_rd_set: str(min=1, required=False)
+  match_evpn_route_type_set: str(min=1, required=False)
+  match_etag_set: str(min=1, required=False)
+
+l2vpn_routing_policies_actions:
+  set_ext_community_tag_set: str(min=1)
+
+l2vpn_y1731_profiles:
+  name: str(min=1)
+  type: enum('delay', 'loss', 'synthetic-loss')
+  schedule: include('l2vpn_y1731_schedule', required=False)
+  probe: include('l2vpn_y1731_probe', required=False)
+  delay_statistics: list(enum('delay-ds', 'delay-sd', 'delay-two-way', 'jitter-ds', 'jitter-sd', 'jitter-two-way'), required=False)
+  loss_statistics: list(enum('loss-ds', 'loss-sd'), required=False)
+  bucket_size: int(min=1, max=100, required=False)
+  bucket_archive: int(min=1, max=100, required=False)
+
+l2vpn_y1731_schedule:
+  interval: enum(1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 36, 40, 45, 48, 60, 80, 90, required=False)
+  duration: any(int(min=1, max=1440), enum('forever'), required=False)
+
+l2vpn_y1731_probe:
+  type: enum('burst', 'packet', required=False)
+  message_count: int(min=2, max=1200, required=False)
+  message_period: int(min=50, max=30000, required=False)
+  measurement_interval: any(int(min=1, max=3600), enum('once'), required=False)
+  frame_size: int(min=1, max=9000, required=False)
+  priority: int(min=0, max=7, required=False)
+
+l2vpn_vpn_services:
+  name: str(min=1)
+  type: enum('vpws-evpn', required=False)
+  evi: include('l2vpn_evi', required=False)
+  service_assurance: include('vpn_service_assurance', required=False)
+  nodes: list(include('l2vpn_nodes'), min=1)
+
+l2vpn_evi:
+  id: any(int(min=1, max=65534), enum('auto'), required=False)
+  source: any(int(min=1, max=65535), enum('auto'), required=False)
+  target: any(int(min=1, max=65535), enum('auto'), required=False)
+
+l2vpn_nodes:
+  device: str(min=1)
+  multi_home: include('l2vpn_multi_home', required=False)
+  te_mapping: include('l2vpn_te_mapping', required=False)
+  accesses: list(include('l2vpn_accesses'), min=1)
+
+l2vpn_multi_home:
+  ethernet_segment_identifier: str(min=1)
+
+l2vpn_te_mapping:
+  sr_policy: include('l2vpn_sr_policy', required=False)
+  odn: include('l2vpn_odn', required=False)
+
+l2vpn_sr_policy:
+  name: str(min=1)
+
+l2vpn_odn:
+  route_policy: str(min=1)
+
+l2vpn_accesses:
+  id: any(int(min=0), str(min=1))
+  interface: str(min=1)
+  description: str(min=1, required=False)
+  vlan: int(min=1, max=4094, required=False)
+  tag_operations: include('l2vpn_tag_operations', required=False)
+  mtu: int(min=64, max=65535, required=False)
+  qos_profiles: list(include('l2vpn_qos_profile_entries'), required=False)
+  oam: include('l2vpn_oam', required=False)
+
+l2vpn_tag_operations:
+  pop: int(min=1, max=2, required=False)
+  push: int(min=1, max=4094, required=False)
+  translate: int(min=1, max=4094, required=False)
+
+l2vpn_qos_profile_entries:
+  name: str(min=1)
+  direction: enum('input', 'output', 'both')
+
+l2vpn_oam:
+  md_name: str(min=1)
+  md_level: int(min=0, max=7)
+  maid: any(int(min=0), str(min=1))
+  mep_id: int(min=1, max=8191)
+  message_period: enum('100ms', '1s', '10s', required=False)
+  id_type: enum('number', 'icc-based', required=False)
+  profiles: list(include('l2vpn_oam_profiles'), min=1, required=False)
+
+l2vpn_oam_profiles:
+  name: str(min=1)
+  interval: enum(1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 32, 36, 40, 45, 48, 60, 80, 90, required=False)
+  duration: any(int(min=1, max=1440), enum('forever'), required=False)
+
+vpn_service_assurance:
+  profile: str(min=1)
+  profile_type: enum('system', 'custom', required=False)
+  rule: str(min=1)
+  rule_type: enum('system', 'custom', required=False)
+  monitoring_state: enum('enable', 'disable', 'pause', required=False)
+  preservation: enum('remove', 'preserve', required=False)
+
+l3vpn:
+  prefix_sets: list(include('l3vpn_prefix_sets'), required=False)
+  tag_sets: list(include('l3vpn_tag_sets'), required=False)
+  routing_policies: list(include('l3vpn_routing_policies'), required=False)
+  qos_profiles: list(str(min=1), required=False)
+  vpn_services: list(include('l3vpn_vpn_services'), required=False)
+
+l3vpn_prefix_sets:
+  name: str(min=1)
+  direction: enum('source', 'destination')
+  mode: enum('ipv4', 'ipv6')
+  prefixes: list(str(), required=False)
+
+l3vpn_tag_sets:
+  name: str(min=1)
+  value: int(min=1, max=4294967295, required=False)
+
+l3vpn_routing_policies:
+  name: str(min=1)
+  statements: list(include('l3vpn_routing_policies_statements'), required=False)
+
+l3vpn_routing_policies_statements:
+  name: str(min=1)
+  conditions: include('l3vpn_routing_policies_conditions', required=False)
+  actions: include('l3vpn_routing_policies_actions')
+
+l3vpn_routing_policies_conditions:
+  match_source_prefix_set: str(min=1, required=False)
+  match_destination_prefix_set: str(min=1, required=False)
+
+l3vpn_routing_policies_actions:
+  set_ext_community_tag_set: str(min=1)
+
+l3vpn_vpn_services:
+  name: str(min=1)
+  topology: enum('any-to-any', 'hub-spoke', 'custom', required=False)
+  auto_hub_rt: bool(required=False)
+  auto_spoke_rt: bool(required=False)
+  service_assurance: include('vpn_service_assurance', required=False)
+  profiles: list(include('l3vpn_profiles'), min=1)
+  nodes: list(include('l3vpn_nodes'), min=1, required=False)
+
+l3vpn_profiles:
+  name: str(min=1)
+  role: enum('hub', 'spoke', required=False)
+  rd: str(required=False)
+  local_as: int(min=1, max=4294967295, required=False)
+  address_families: list(include('l3vpn_address_families'), min=1)
+
+l3vpn_address_families:
+  family: enum('ipv4', 'ipv6')
+  route_targets: list(include('l3vpn_route_targets'), required=False)
+  import_policy: str(min=1, required=False)
+  export_policy: str(min=1, required=False)
+
+l3vpn_route_targets:
+  value: str(min=1)
+  type: enum('import', 'export', 'both')
+
+l3vpn_nodes:
+  device: str(min=1)
+  local_as: int(min=1, max=4294967295, required=False)
+  profile: str(min=1)
+  rd: str(required=False)
+  address_families: list(include('l3vpn_address_families'), required=False)
+  accesses: list(include('l3vpn_accesses'), min=1)
+
+l3vpn_accesses:
+  id: any(int(min=0), str(min=1))
+  interface: str(min=1)
+  vlan: int(min=1, max=4094, required=False)
+  ipv4: include('l3vpn_ip', required=False)
+  ipv6: include('l3vpn_ip', required=False)
+  mtu: int(min=64, max=65535, required=False)
+  qos_profiles: list(include('l3vpn_qos_profile_entries'), required=False)
+  routing_protocols: list(include('l3vpn_routing_protocols'), required=False)
+
+l3vpn_ip:
+  address: ip()
+  prefix_length: int(min=1, max=128)
+
+l3vpn_qos_profile_entries:
+  name: str(min=1)
+  direction: enum('input', 'output', 'both')
+
+l3vpn_routing_protocols:
+  id: str(min=1)
+  type: enum('bgp-routing', 'direct-routing')
+  bgp: include('l3vpn_bgp', required=False)
+
+l3vpn_bgp:
+  peer_as: int(min=1, max=4294967295)
+  address_family: enum('ipv4', 'ipv6', 'dual-stack', required=False)
+  neighbors: list(ip(), required=False)
+  multihop: int(min=1, max=255, required=False)
+  redistribute_connected: list(include('l3vpn_redistribute_connected'), required=False)
+  update_source: include('l3vpn_update_source', required=False)
+
+l3vpn_redistribute_connected:
+  address_family: enum('ipv4', 'ipv6')
+  metric: int(min=0, max=4294967295, required=False)
+
+l3vpn_update_source:
+  if_type: enum('Loopback', 'HundredGigE', 'FourHundredGigE', 'TenGigE', 'GigabitEthernet', 'Bundle-Ether', 'TwentyFiveGigE', 'FortyGigE')
+  if_id: str(min=1)
+  sub_if_id: int(min=0, max=2147483647, required=False)
+
+sr_te:
+  odn_templates: list(include('sr_te_odn_templates'), required=False)
+  sid_lists: list(include('sr_te_sid_lists'), required=False)
+  policies: list(include('sr_te_policies'), required=False)
+
+sr_te_odn_templates:
+  name: str(min=1)
+  color: int(min=1, max=4294967295)
+  headends: list(str(), required=False)
+  maximum_sid_depth: int(min=1, max=255, required=False)
+  pce_group: str(required=False)
+  bandwidth: int(min=1, max=4294967295, required=False)
+  source_address: ip(required=False)
+  srv6: include('sr_te_srv6', required=False)
+  dynamic: include('sr_te_odn_templates_dynamic', required=False)
+  performance_measurement: include('sr_te_performance_measurement', required=False)
+
+sr_te_odn_templates_dynamic:
+  pce: bool(required=False)
+  flex_alg: int(min=128, max=255, required=False)
+  metric_type: enum('hopcount', 'igp', 'latency', 'te', required=False)
+  metric_margin: include('sr_te_metric_margin', required=False)
+  affinity_rules: list(include('sr_te_affinity_rules'), min=1, required=False)
+  segments: include('sr_te_segments', required=False)
+  disjoint_path: include('sr_te_disjoint_path', required=False)
+
+sr_te_sid_lists:
+  name: regex('^[A-Za-z0-9._-]+$')
+  sids: list(include('sr_te_sid_lists_sids'), min=1)
+
+sr_te_sid_lists_sids:
+  label: int(min=0, max=1048575, required=False)
+  address: ip(version=4, required=False)
+
+sr_te_policies:
+  name: regex('^[A-Za-z0-9._-]+$')
+  headend: str(min=1)
+  tailend: ip()
+  color: int(min=1, max=4294967295)
+  binding_sid: int(min=16, max=1048575, required=False)
+  bandwidth: int(min=1, max=4294967295, required=False)
+  source_address: ip(required=False)
+  srv6: include('sr_te_srv6', required=False)
+  performance_measurement: include('sr_te_performance_measurement', required=False)
+  auto_route: include('sr_te_policies_auto_route', required=False)
+  paths: list(include('sr_te_policies_paths'), min=1)
+
+sr_te_policies_auto_route:
+  metric: include('sr_te_policies_auto_route_metric', required=False)
+  include_prefixes: list(str(), min=1, required=False)
+  force_sr_include: bool(required=False)
+  forward_class: int(min=0, max=7, required=False)
+
+sr_te_policies_auto_route_metric:
+  type: enum('relative', 'constant')
+  value: int(min=-10, max=2147483647)
+
+sr_te_policies_paths:
+  preference: int(min=1, max=65535)
+  explicit: include('sr_te_policies_paths_explicit', required=False)
+  dynamic: include('sr_te_policies_paths_dynamic', required=False)
+
+sr_te_policies_paths_explicit:
+  sid_lists: list(include('sr_te_policies_paths_explicit_sid_lists'), min=1)
+  affinity_rules: list(include('sr_te_affinity_rules'), min=1, required=False)
+  segments: include('sr_te_segments', required=False)
+  disjoint_path: include('sr_te_disjoint_path', required=False)
+
+sr_te_policies_paths_explicit_sid_lists:
+  name: str(min=1)
+  weight: int(min=1, max=4294967295, required=False)
+
+sr_te_policies_paths_dynamic:
+  pce: bool(required=False)
+  metric_type: enum('hopcount', 'igp', 'latency', 'te', required=False)
+  metric_margin: include('sr_te_metric_margin', required=False)
+  sid_limit: int(min=1, max=255, required=False)
+  affinity_rules: list(include('sr_te_affinity_rules'), min=1, required=False)
+  segments: include('sr_te_segments', required=False)
+  disjoint_path: include('sr_te_disjoint_path', required=False)
+
+sr_te_srv6:
+  locator: include('sr_te_srv6_locator')
+
+sr_te_srv6_locator:
+  name: str(min=1)
+  behavior: enum('ub6-insert-reduced', required=False)
+  binding_sid_type: enum('dynamic', required=False)
+
+sr_te_performance_measurement:
+  reverse_path_label: int(min=16, max=1048575, required=False)
+  delay_measurement: include('sr_te_performance_measurement_delay_measurement', required=False)
+  liveness_detection: include('sr_te_performance_measurement_liveness_detection', required=False)
+
+sr_te_performance_measurement_delay_measurement:
+  profile: str(required=False)
+  logging_delay_exceeded: bool(required=False)
+
+sr_te_performance_measurement_liveness_detection:
+  profile: str(required=False)
+  backup: str(required=False)
+  invalidation_action: enum('down', 'none', required=False)
+  logging_session_state_change: bool(required=False)
+
+sr_te_affinity_rules:
+  action: enum('exclude-any', 'include-all', 'include-any')
+  colors: list(str(), min=1)
+
+sr_te_segments:
+  sid_algorithm: int(min=128, max=255)
+
+sr_te_disjoint_path:
+  type: enum('link', 'node', 'srlg', 'srlg-node')
+  group_id: int(min=1, max=65535)
+  sub_id: int(min=1, max=65535, required=False)
+
+sr_te_metric_margin:
+  absolute: int(min=0, max=2147483647, required=False)
+  relative: int(min=0, max=2147483647, required=False)
+
+bandwidth_on_demand:
+  basic: include('bandwidth_on_demand_basic', required=False)
+  advanced: include('bandwidth_on_demand_advanced', required=False)
+
+bandwidth_on_demand_basic:
+  enable: bool(required=False)
+  primary_objective: enum('max-available-bandwidth', 'min-metric', required=False)
+  link_utilization_threshold_percent: int(min=1, max=100, required=False)
+  reoptimization_interval_seconds: int(min=0, max=4294967295, required=False)
+  metric_reoptimization_time: regex('^([01][0-9]|2[0-3]):[0-5][0-9]$', required=False)
+
+bandwidth_on_demand_advanced:
+  sr_policy_traffic: enum('max-measured-requested', 'measured', required=False)
+  update_throttle_seconds: int(min=0, max=4294967295, required=False)
+  optimizer_event_threshold_seconds: int(min=1, max=4294967295, required=False)
+  optimizer_run_time_limit_seconds: int(min=1, max=4294967295, required=False)
+  policy_violations: enum('loose', 'strict', required=False)
+  prefer_strict_sids: bool(required=False)
+  debug_optimizer: bool(required=False)
+  debug_optimizer_max_files: int(min=1, max=512, required=False)
+
+local_congestion_mitigation:
+  domains: list(include('local_congestion_mitigation_domains'), required=False)
+
+local_congestion_mitigation_domains:
+  domain_id: int(min=0, max=4294967295)
+  basic: include('local_congestion_mitigation_domains_basic', required=False)
+  advanced: include('local_congestion_mitigation_domains_advanced', required=False)
+  interface_thresholds: list(include('local_congestion_mitigation_domains_interface_thresholds'), required=False)
+
+local_congestion_mitigation_domains_basic:
+  enable: bool(required=False)
+  color: int(min=1, max=4294967294, required=False)
+  utilization_threshold_percent: int(min=0, max=100, required=False)
+  utilization_hold_margin_percent: int(min=0, max=100, required=False)
+  delete_tactical_sr_policies_when_disabled: bool(required=False)
+  profile_id: int(min=0, max=65534, required=False)
+  congestion_check_interval_seconds: int(min=60, max=86400, required=False)
+  max_lcm_policies_per_set: int(min=1, max=8, required=False)
+  monitored_interfaces: enum('all', 'selected', required=False)
+  description: str(min=3, max=256, required=False)
+
+local_congestion_mitigation_domains_advanced:
+  auto_repair_solution: bool(required=False)
+  stay_in_area: bool(required=False)
+  adjacency_hop_type: enum('protected', 'protected-preferred', 'unprotected', 'unprotected-preferred', required=False)
+  operation_mode: enum('automated', 'manual', required=False)
+  optimization_objective: enum('min-delay', 'min-igp-metric', 'min-te-metric', required=False)
+  deployment_timeout_seconds: int(min=10, max=300, required=False)
+  congestion_check_suspension_interval_seconds: int(min=600, max=3600, required=False)
+  over_provisioning_factor_percent: int(min=0, max=10, required=False)
+  uneven_ecmp_traffic_threshold_percent: int(min=0, max=100, required=False)
+  throttle_mode_threshold: int(min=0, max=10, required=False)
+  history_retention_days: int(min=1, max=90, required=False)
+  debug_optimizer: bool(required=False)
+  debug_optimizer_max_files: int(min=1, max=512, required=False)
+  maximum_segment_hops: list(include('local_congestion_mitigation_domains_advanced_hops'), required=False)
+  affinity: include('local_congestion_mitigation_domains_advanced_affinity', required=False)
+
+local_congestion_mitigation_domains_interface_thresholds:
+  node: str(min=1)
+  interface: str(min=1)
+  utilization_threshold_percent: int(min=0, max=100)
+
+local_congestion_mitigation_domains_advanced_hops:
+  tag: str(min=1)
+  msd: int(min=0, max=16)
+
+local_congestion_mitigation_domains_advanced_affinity:
+  include_any: list(str(min=1), required=False)
+  exclude_any: list(str(min=1), required=False)
+  include_all: list(str(min=1), required=False)
+
+demand_matrix:
+  global: include('demand_matrix_global', required=False)
+  domains: list(include('demand_matrix_domain'), required=False)
+
+demand_matrix_global:
+  computation_cadence_minutes: enum(15, 30, 60, required=False)
+  minimum_demand_traffic_kbps: num(min=0, max=1000000, required=False)
+  debug_mode: bool(required=False)
+  debug_max_plan_files: int(min=1, max=100, required=False)
+
+demand_matrix_domain:
+  domain_id: int(min=0, max=4294967295)
+  enable: bool(required=False)
+
+system_settings:
+  pre_login_disclaimer: include('system_settings_pre_login_disclaimer', required=False)
+  survey: include('system_settings_survey', required=False)
+  file_servers: include('system_settings_file_servers', required=False)
+  smart_licensing: include('system_settings_smart_licensing', required=False)
+  backup_and_restore: include('system_settings_backup_and_restore', required=False)
+  data_retention: include('system_settings_data_retention', required=False)
+  performance_monitoring: include('system_settings_performance_monitoring', required=False)
+  topology: include('system_settings_topology', required=False)
+  traffic_engineering: include('system_settings_traffic_engineering', required=False)
+  alarms_and_events: include('system_settings_alarms_and_events', required=False)
+  static_routes: list(include('system_settings_static_routes'), required=False)
+
+system_settings_pre_login_disclaimer:
+  enabled: bool(required=False)
+  require_acknowledgement: bool(required=False)
+  title: str(required=False)
+  message: str(required=False)
+  icon: enum('info', 'important', 'critical', required=False)
+
+system_settings_survey:
+  enabled: bool(required=False)
+
+system_settings_file_servers:
+  ftp_enabled: bool(required=False)
+  sftp_upload_enabled: bool(required=False)
+
+system_settings_smart_licensing:
+  mode: enum('direct', 'on-prem', 'http-gateway', required=False)
+  url: str(min=1, max=2048, required=False)
+  proxy: include('system_settings_smart_licensing_proxy', required=False)
+
+system_settings_smart_licensing_proxy:
+  host: str(min=1, max=255)
+  port: int(min=1, max=65535)
+
+system_settings_backup_and_restore:
+  destination: include('system_settings_backup_and_restore_destination', required=False)
+
+system_settings_backup_and_restore_destination:
+  address: str(min=1, max=255)
+  port: int(min=1, max=65535)
+  username: str(min=1, max=255)
+  password: str(min=1)
+  password_version: int(min=1, required=False)
+  remote_path: str(min=1, max=1024)
+
+system_settings_data_retention:
+  device_performance: list(include('system_settings_data_retention_device_performance'), required=False)
+  network_performance: include('system_settings_data_retention_network_performance', required=False)
+
+system_settings_data_retention_device_performance:
+  name: enum('lsp_traffic', 'crc', 'statistics', 'ptp', 'synce', 'quality_of_service', 'optical_sfp', 'optics_lane', 'otu_controllers_info', 'memory_pool_utilization', 'device_availability', 'environment_temperature', 'cpu_utilization', 'gnss', 'srv6_traffic_accounting')
+  raw_retention_hours: int(min=6, max=336, required=False)
+  hourly_retention_days: int(min=0, max=30, required=False)
+  daily_retention_days: int(min=0, max=365, required=False)
+  weekly_retention_weeks: int(min=0, max=104, required=False)
+
+system_settings_data_retention_network_performance:
+  collect_lsp_state_change: bool(required=False)
+  collect_lsp_path_change: bool(required=False)
+  collect_lsp_utilization: bool(required=False)
+  collect_lsp_pm: bool(required=False)
+  collect_link_pm: bool(required=False)
+  raw_retention_hours: int(min=1, max=24, required=False)
+  hourly_retention_days: int(min=1, max=7, required=False)
+  daily_retention_days: int(min=1, max=31, required=False)
+  weekly_retention_weeks: int(min=1, max=52, required=False)
+
+system_settings_performance_monitoring:
+  health_settings: include('system_settings_performance_monitoring_health_settings', required=False)
+
+system_settings_performance_monitoring_health_settings:
+  device_health: list(include('system_settings_performance_monitoring_health_settings_device_health'), required=False)
+  interface_health: list(include('system_settings_performance_monitoring_health_settings_interface_health'), required=False)
+  gnss: list(include('system_settings_performance_monitoring_health_settings_gnss'), required=False)
+  optical_sfp: list(include('system_settings_performance_monitoring_health_settings_optical_sfp'), required=False)
+  optical_zrp: list(any(include('system_settings_performance_monitoring_health_settings_optical_zrp_q_margin'), include('system_settings_performance_monitoring_health_settings_optical_zrp_post_fec_ber')), required=False)
+  ptp_synce: list(any(include('system_settings_performance_monitoring_health_settings_ptp_synce_clock_class'), include('system_settings_performance_monitoring_health_settings_ptp_synce_input_quality_level'), include('system_settings_performance_monitoring_health_settings_ptp_synce_clock_state'), include('system_settings_performance_monitoring_health_settings_ptp_synce_clock_utc_offset')), required=False)
+  quality_of_service: list(include('system_settings_performance_monitoring_health_settings_quality_of_service'), required=False)
+
+system_settings_performance_monitoring_health_settings_level:
+  from: num(required=False)
+  to: num(required=False)
+
+system_settings_performance_monitoring_health_settings_device_health:
+  name: enum('device_inlet_temperature', 'device_availability', 'memory_pool_utilization', 'environment_temperature', 'cpu_utilization')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_interface_health:
+  name: enum('operation_status_down', 'operation_status_up', 'out_packet_errors', 'in_packet_errors', 'out_traffic_utilization', 'crc_errors', 'in_traffic_utilization', 'out_packet_drops', 'in_packet_drops')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_gnss:
+  name: enum('satellite_locks_count')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_optical_sfp:
+  name: enum('temperature')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_optical_zrp_q_margin:
+  name: enum('q_margin')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_optical_zrp_post_fec_ber:
+  name: enum('post_fec_ber')
+  unit: enum('bps', 'kbps', 'mbps', 'gbps', required=False)
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_ptp_synce_clock_class:
+  name: enum('clock_class')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_performance_monitoring_health_settings_ptp_synce_input_quality_level:
+  name: enum('input_quality_level')
+  healthy: list(enum('NULL', 'DNU', 'DUS', 'FAILED', 'INV0', 'INV1', 'INV2', 'INV3', 'INV4', 'INV5', 'INV6', 'INV7', 'INV8', 'INV9', 'INV10', 'INV11', 'INV12', 'INV13', 'INV14', 'INV15', 'NSUPP', 'PRC', 'PROV', 'PRS', 'SEC', 'SMC', 'SSUA', 'SSUB', 'ST2', 'ST3', 'ST3E', 'ST4', 'STU', 'TNC', 'UNC', 'UNK'), required=False)
+  minor: list(enum('NULL', 'DNU', 'DUS', 'FAILED', 'INV0', 'INV1', 'INV2', 'INV3', 'INV4', 'INV5', 'INV6', 'INV7', 'INV8', 'INV9', 'INV10', 'INV11', 'INV12', 'INV13', 'INV14', 'INV15', 'NSUPP', 'PRC', 'PROV', 'PRS', 'SEC', 'SMC', 'SSUA', 'SSUB', 'ST2', 'ST3', 'ST3E', 'ST4', 'STU', 'TNC', 'UNC', 'UNK'), required=False)
+  major: list(enum('NULL', 'DNU', 'DUS', 'FAILED', 'INV0', 'INV1', 'INV2', 'INV3', 'INV4', 'INV5', 'INV6', 'INV7', 'INV8', 'INV9', 'INV10', 'INV11', 'INV12', 'INV13', 'INV14', 'INV15', 'NSUPP', 'PRC', 'PROV', 'PRS', 'SEC', 'SMC', 'SSUA', 'SSUB', 'ST2', 'ST3', 'ST3E', 'ST4', 'STU', 'TNC', 'UNC', 'UNK'), required=False)
+
+system_settings_performance_monitoring_health_settings_ptp_synce_clock_state:
+  name: enum('clock_state')
+  healthy: list(enum('freerun', 'holdover', 'acquiring', 'frequency-locked', 'phase-aligned'), required=False)
+  minor: list(enum('freerun', 'holdover', 'acquiring', 'frequency-locked', 'phase-aligned'), required=False)
+  major: list(enum('freerun', 'holdover', 'acquiring', 'frequency-locked', 'phase-aligned'), required=False)
+
+system_settings_performance_monitoring_health_settings_ptp_synce_clock_utc_offset:
+  name: enum('clock_utc_offset')
+  healthy: list(int(min=0, max=65535), required=False)
+  minor: list(int(min=0, max=65535), required=False)
+  major: list(int(min=0, max=65535), required=False)
+
+system_settings_performance_monitoring_health_settings_quality_of_service:
+  name: enum('dropped_traffic_cos_0', 'dropped_traffic_cos_1', 'dropped_traffic_cos_2', 'dropped_traffic_cos_3', 'dropped_traffic_cos_4', 'dropped_traffic_cos_5', 'dropped_traffic_cos_6', 'dropped_traffic_cos_7', 'dropped_traffic_cos_all', 'dropped_packets_cos_0', 'dropped_packets_cos_1', 'dropped_packets_cos_2', 'dropped_packets_cos_3', 'dropped_packets_cos_4', 'dropped_packets_cos_5', 'dropped_packets_cos_6', 'dropped_packets_cos_7', 'dropped_packets_cos_all')
+  healthy: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  minor: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  major: include('system_settings_performance_monitoring_health_settings_level', required=False)
+  critical: include('system_settings_performance_monitoring_health_settings_level', required=False)
+
+system_settings_topology:
+  metric_thresholds: list(any(include('system_settings_topology_metric_thresholds_percent'), include('system_settings_topology_metric_thresholds_time')), required=False)
+  discovery: include('system_settings_topology_discovery', required=False)
+
+system_settings_topology_metric_thresholds_percent:
+  name: enum('bandwidth_utilization', 'in_packet_errors', 'in_packet_drops', 'loss')
+  good: num(min=0, max=100, required=False)
+  warning: num(min=0, max=100, required=False)
+  severe_warning: num(min=0, max=100, required=False)
+
+system_settings_topology_metric_thresholds_time:
+  name: enum('delay', 'jitter')
+  unit: enum('ms', 'us', required=False)
+  good: num(min=0, required=False)
+  warning: num(min=0, required=False)
+  severe_warning: num(min=0, required=False)
+
+system_settings_topology_discovery:
+  lldp: bool(required=False)
+  cdp: bool(required=False)
+  lag: bool(required=False)
+
+system_settings_traffic_engineering:
+  general_settings: include('system_settings_traffic_engineering_general_settings', required=False)
+  link_affinities: list(include('system_settings_traffic_engineering_link_affinities'), required=False)
+  flexalgo_affinities: list(include('system_settings_traffic_engineering_flexalgo_affinities'), required=False)
+
+system_settings_traffic_engineering_general_settings:
+  policy_unused_threshold_kbps: int(min=0, max=5000, required=False)
+  policy_provisioning_timeout_seconds: int(min=60, max=900, required=False)
+  bandwidth_on_demand_provisioning_timeout_seconds: int(min=60, max=900, required=False)
+  igp_path_request_timeout_seconds: int(min=60, max=900, required=False)
+  policy_details_request_timeout_seconds: int(min=60, max=900, required=False)
+
+system_settings_traffic_engineering_link_affinities:
+  name: str(min=1)
+  bit_position: int(min=0, max=31)
+
+system_settings_traffic_engineering_flexalgo_affinities:
+  name: str(min=1)
+  bit_position: int(min=0, max=255)
+
+system_settings_alarms_and_events:
+  cleanup_options: include('system_settings_alarms_and_events_cleanup_options', required=False)
+  device_alarm_manager: list(include('system_settings_alarms_and_events_device_alarm_manager'), required=False)
+  general: include('system_settings_alarms_and_events_general', required=False)
+  gnmi: list(include('system_settings_alarms_and_events_gnmi'), required=False)
+  notification_destinations: include('system_settings_alarms_and_events_notification_destinations', required=False)
+  severities: list(include('system_settings_alarms_and_events_severities'), min=1, required=False)
+
+system_settings_alarms_and_events_cleanup_options:
+  security_device_alarms_cleared_days: int(min=7, max=365, required=False)
+  non_security_device_alarms_cleared_days: int(min=7, max=365, required=False)
+  all_events_days: int(min=7, max=365, required=False)
+  device_alarms_days: int(min=7, max=365, required=False)
+  system_alarms_days: int(min=7, max=365, required=False)
+  network_alarms_days: int(min=7, max=365, required=False)
+  audit_logs_days: int(min=7, max=365, required=False)
+
+system_settings_alarms_and_events_device_alarm_manager:
+  name: str(min=1)
+  enabled: bool()
+
+system_settings_alarms_and_events_general:
+  trap_processing: bool(required=False)
+  syslog_processing: bool(required=False)
+
+system_settings_alarms_and_events_gnmi:
+  name: enum('cisco-systems', 'juniper-networks')
+  enabled: bool()
+
+system_settings_alarms_and_events_notification_destinations:
+  trap_receivers: list(include('system_settings_alarms_and_events_notification_destinations_trap_receivers'), required=False)
+  syslog_receivers: list(include('system_settings_alarms_and_events_notification_destinations_syslog_receivers'), required=False)
+
+system_settings_alarms_and_events_notification_destinations_trap_receivers:
+  name: str(min=1, required=False)
+  address: str(min=1, max=253)
+  port: int(min=100, max=65535, required=False)
+  snmp_version: enum('v2c', 'v3', required=False)
+  community: str(required=False)
+  community_version: int(min=1, required=False)
+  username: str(min=1, required=False)
+  mode: enum('auth-priv', 'auth-no-priv', 'no-auth-no-priv', required=False)
+  auth_type: enum('hmac-md5', 'hmac-sha', required=False)
+  auth_password: str(required=False)
+  auth_password_version: int(min=1, required=False)
+  privacy_type: enum('none', 'cbc-des', 'cfb-aes-128', 'cfb-aes-192', 'cfb-aes-192c', 'cfb-aes-256', 'cfb-aes-256c', required=False)
+  privacy_password: str(required=False)
+  privacy_password_version: int(min=1, required=False)
+  notification_type: enum('udp', 'tcp', required=False)
+
+system_settings_alarms_and_events_notification_destinations_syslog_receivers:
+  name: str(min=1, required=False)
+  address: str(min=1, max=253)
+  port: int(min=1, max=65535, required=False)
+  protocol: enum('udp', 'tls', required=False)
+  certificate_id: str(min=1, required=False)
+
+system_settings_alarms_and_events_severities:
+  name: str(min=1, max=255)
+  severity: enum('critical', 'major', 'minor', 'warning', 'information', required=False)
+  auto_clear_minutes: int(min=5, max=599940, required=False)
+
+system_settings_static_routes:
+  address: any(ip(version=4), ip(version=6))
+  prefix_length: int(min=0, max=128)
